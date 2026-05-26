@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PhoneVentures — Complete Simulation Reference Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a2332; min-height: 100vh; }
+  .header { background: #1565c0; color: white; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+  .header h1 { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  .header .sub { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+  .badge { background: rgba(255,255,255,0.2); border-radius: 12px; padding: 4px 10px; font-size: 11px; font-weight: 600; }
+  .tabs { display: flex; gap: 4px; padding: 12px 16px 0; background: white; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; }
+  .tab { padding: 8px 14px; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 12px; font-weight: 600; border: none; background: #f1f5f9; color: #64748b; transition: all 0.15s; letter-spacing: 0.5px; text-transform: uppercase; }
+  .tab:hover { background: #e2e8f0; color: #1a2332; }
+  .tab.active { background: #1565c0; color: white; }
+  .panel { display: none; padding: 20px; }
+  .panel.active { display: block; }
+  .branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .branch { background: white; border-radius: 10px; padding: 14px; border-left: 4px solid; cursor: pointer; transition: all 0.15s; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .branch:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.15); transform: translateY(-2px); }
+  .branch h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .branch ul { font-size: 11px; color: #475569; padding-left: 14px; line-height: 1.8; }
+  .score-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .score-card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .score-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #1565c0; }
+  .score-card p, .score-card li { font-size: 12px; color: #475569; line-height: 1.7; }
+  .score-card ul { padding-left: 16px; }
+  .highlight { background: #fff3cd; border-left: 4px solid #f59e0b; padding: 10px 14px; border-radius: 6px; font-size: 12px; line-height: 1.6; margin: 8px 0; }
+  .danger { background: #fee2e2; border-left: 4px solid #ef4444; padding: 10px 14px; border-radius: 6px; font-size: 12px; line-height: 1.6; margin: 8px 0; }
+  .success { background: #dcfce7; border-left: 4px solid #22c55e; padding: 10px 14px; border-radius: 6px; font-size: 12px; line-height: 1.6; margin: 8px 0; }
+  .decision-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .dec-card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .dec-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .dec-card p, .dec-card li { font-size: 11.5px; color: #475569; line-height: 1.7; }
+  .dec-card ul { padding-left: 14px; }
+  .tag { display: inline-block; background: #e0f2fe; color: #0369a1; border-radius: 4px; padding: 1px 7px; font-size: 10px; font-weight: 600; margin: 2px 2px 2px 0; }
+  .tag.green { background: #dcfce7; color: #166534; }
+  .tag.amber { background: #fef3c7; color: #92400e; }
+  .tag.red { background: #fee2e2; color: #991b1b; }
+  .tag.purple { background: #f3e8ff; color: #6b21a8; }
+  .section-title { font-size: 14px; font-weight: 700; color: #1a2332; margin: 20px 0 10px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+  .full-card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  .full-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #1565c0; }
+  .full-card p, .full-card li { font-size: 11.5px; color: #475569; line-height: 1.7; }
+  .full-card ul { padding-left: 14px; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th { background: #1565c0; color: white; padding: 8px 10px; text-align: left; font-weight: 600; }
+  td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+  tr:nth-child(even) { background: #f8fafc; }
+  tr:hover { background: #e0f2fe; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .kpi-box { background: #1565c0; color: white; border-radius: 10px; padding: 14px; text-align: center; }
+  .kpi-box .val { font-size: 22px; font-weight: 700; }
+  .kpi-box .lbl { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+  .target-cats { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tcat { background: #f1f5f9; border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .tcat.active { background: #1565c0; color: white; }
+  .targets-list { display: none; }
+  .targets-list.active { display: block; }
+  .target-item { background: white; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; border-left: 4px solid #1565c0; }
+  .target-item h4 { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  .target-item p { font-size: 11px; color: #64748b; }
+  .mindmap-center { text-align: center; margin: 0 auto 24px; }
+  .center-node { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: #1565c0; color: white; border-radius: 50%; width: 110px; height: 110px; font-weight: 700; font-size: 13px; box-shadow: 0 4px 20px rgba(21,101,192,0.4); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>📱 PHONEVENTURES — Complete Simulation Reference</h1>
+    <div class="sub">Newcastle University NBS8329 · Module: Company Simulation · Current Year: 2026</div>
+  </div>
+  <div class="badge">BLUE TEAM</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('overview',this)">🗺 Overview</button>
+  <button class="tab" onclick="showPanel('scoring',this)">🏆 Scoring</button>
+  <button class="tab" onclick="showPanel('strategy',this)">🧭 Strategy</button>
+  <button class="tab" onclick="showPanel('decisions',this)">⚙️ Decisions</button>
+  <button class="tab" onclick="showPanel('lsp',this)">🚚 Distribution</button>
+  <button class="tab" onclick="showPanel('markets',this)">🌍 Markets</button>
+  <button class="tab" onclick="showPanel('targets',this)">🎯 Targets</button>
+  <button class="tab" onclick="showPanel('tips',this)">💡 Strategy Tips</button>
+</div>
+
+<div id="panel-overview" class="panel active">
+  <div class="mindmap-center">
+    <div class="center-node">PHONE<br>VENTURES<br><span style="font-size:10px;opacity:0.85">Smartphone Sim</span></div>
+  </div>
+  <div class="branches">
+    <div class="branch" style="border-color:#1565c0" onclick="showPanel('strategy',null)">
+      <h3 style="color:#1565c0">🧭 Business Plan</h3>
+      <ul><li>Competitive Strategy</li><li>SWOT Analysis</li><li>Vision Statement</li><li>5 Targets + 1 KPI</li><li>Ansoff Growth Matrix</li><li>Sustainability (SDGs)</li></ul>
+    </div>
+    <div class="branch" style="border-color:#0891b2" onclick="showPanel('decisions',null)">
+      <h3 style="color:#0891b2">⚙️ 7 Decision Areas</h3>
+      <ul><li>Countries (Markets)</li><li>Management Structure</li><li>HR & People</li><li>Product & R&D</li><li>Distribution (LSP)</li><li>Marketing & Promotion</li><li>Financial (Loans)</li></ul>
+    </div>
+    <div class="branch" style="border-color:#16a34a" onclick="showPanel('scoring',null)">
+      <h3 style="color:#16a34a">🏆 Scoring</h3>
+      <ul><li>Max 200 pts/target</li><li>Max 1000 pts (KPI)</li><li>−25% if making a loss</li><li>−90% negative equity</li><li>Set ambitious targets</li><li>Must meet exactly</li></ul>
+    </div>
+    <div class="branch" style="border-color:#7c3aed" onclick="showPanel('markets',null)">
+      <h3 style="color:#7c3aed">🌍 Active Markets</h3>
+      <ul><li>🇳🇱 Netherlands</li><li>🇧🇪 Belgium</li><li>🇬🇧 United Kingdom</li><li>£7.5m+ to enter each</li><li>More unlock over time</li></ul>
+    </div>
+    <div class="branch" style="border-color:#f59e0b" onclick="showPanel('lsp',null)">
+      <h3 style="color:#f59e0b">🚚 Distribution</h3>
+      <ul><li>6 LSP options</li><li>£10.50–£35/unit</li><li>Direct–6 week delivery</li><li>Reliability vs. Cost</li><li>Sustainability score</li></ul>
+    </div>
+    <div class="branch" style="border-color:#ef4444" onclick="showPanel('tips',null)">
+      <h3 style="color:#ef4444">💡 Key Watchouts</h3>
+      <ul><li>Don't run out of cash</li><li>Align all decisions</li><li>Inventory management</li><li>Don't miss targets!</li><li>SDGs boost demand</li></ul>
+    </div>
+  </div>
+  <div class="section-title">📊 Starting Financial Position (2025 Balance)</div>
+  <div class="three-col">
+    <div class="kpi-box"><div class="val">£519m</div><div class="lbl">Cash & Equivalents</div></div>
+    <div class="kpi-box" style="background:#16a34a"><div class="val">£521m</div><div class="lbl">Total Assets</div></div>
+    <div class="kpi-box" style="background:#7c3aed"><div class="val">£8m</div><div class="lbl">Long-term Borrowings</div></div>
+  </div>
+</div>
+
+<div id="panel-scoring" class="panel">
+  <div class="score-grid">
+    <div class="score-card"><h3>🎯 How Points Work</h3><div class="highlight">Each target earns up to <strong>200 points</strong>. Your KPI earns up to <strong>1,000 points</strong>.</div><ul><li>Choose 5 targets per round</li><li>Designate 1 as your KPI</li><li>Targets changeable each round</li><li>More ambitious = more points possible</li></ul></div>
+    <div class="score-card"><h3>⚠️ The Target Trap</h3><div class="danger">Fall even <strong>slightly below</strong> your target = <strong>ZERO points</strong>. No partial credit.</div><p style="margin-top:8px">Set ambitious-but-achievable targets. 200 pts safely is better than aiming for max and getting 0.</p></div>
+    <div class="score-card"><h3>📉 Score Penalties</h3><ul><li><span class="tag red">−25%</span> total score if net loss</li><li><span class="tag red">−90%</span> total score if owner's equity negative</li></ul><div class="danger" style="margin-top:10px">Protect your balance sheet! Negative equity is near-total score wipeout.</div></div>
+    <div class="score-card"><h3>🏅 Ranking</h3><p>Teams ranked on Stock Exchange leaderboard by cumulative points.</p><div class="success" style="margin-top:8px">Tip: "Market Analysis" management focus reveals competitor names in Analysis section.</div></div>
+  </div>
+</div>
+
+<div id="panel-strategy" class="panel">
+  <div class="section-title">🥊 Choose Your Competitive Strategy</div>
+  <div class="decision-grid">
+    <div class="dec-card" style="border-top:4px solid #1565c0"><h3>💰 Cost Leadership</h3><p>Most affordable products. Cut costs everywhere. Compete on price.</p><div style="margin-top:8px"><span class="tag">Low price</span><span class="tag">High volume</span></div></div>
+    <div class="dec-card" style="border-top:4px solid #7c3aed"><h3>⭐ Product Leadership</h3><p>Highest quality smartphones. Innovation-first. Exclusive, premium products.</p><div style="margin-top:8px"><span class="tag purple">Premium</span><span class="tag purple">R&D</span></div></div>
+    <div class="dec-card" style="border-top:4px solid #16a34a"><h3>🤝 Customer Intimacy</h3><p>Lasting customer relationships. Strong brand identity. Brand ambassadors.</p><div style="margin-top:8px"><span class="tag green">Brand</span><span class="tag green">Loyalty</span></div></div>
+    <div class="dec-card" style="border-top:4px solid #f59e0b"><h3>⚖️ Stuck in the Middle</h3><p>Balance of all three. Risky — harder to excel in any dimension.</p><div style="margin-top:8px"><span class="tag amber">Balanced</span><span class="tag red">Risky</span></div></div>
+  </div>
+  <div class="section-title">📈 Ansoff Growth Matrix</div>
+  <div style="background:white;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.08)">
+    <table><tr><th></th><th>Existing Product</th><th>New Product</th></tr>
+    <tr><td style="font-weight:700;background:#f1f5f9">Existing Market</td><td style="background:#dcfce7"><strong>Market Penetration</strong><br><span style="font-size:10px;color:#16a34a">Sell more to existing customers</span></td><td style="background:#e0f2fe"><strong>Product Development</strong><br><span style="font-size:10px;color:#0369a1">New products for existing markets</span></td></tr>
+    <tr><td style="font-weight:700;background:#f1f5f9">New Market</td><td style="background:#fef3c7"><strong>Market Development</strong><br><span style="font-size:10px;color:#92400e">Existing products to new markets</span></td><td style="background:#fee2e2"><strong>Diversification</strong><br><span style="font-size:10px;color:#991b1b">New products + new markets (high risk)</span></td></tr></table>
+  </div>
+  <div class="section-title">🌱 Sustainability (UN SDGs)</div>
+  <div class="full-card"><p>Choose <strong>3 SDGs free</strong> — 4th costs <strong>£500,000/year</strong>. SDG alignment boosts sustainability score AND consumer demand.</p><div class="highlight" style="margin-top:10px">Recommended for tech: Innovation (9), Decent Work (8), Responsible Consumption (12), Climate Action (13)</div></div>
+</div>
+
+<div id="panel-decisions" class="panel">
+  <div class="section-title">🏢 Management</div>
+  <div class="two-col">
+    <div class="full-card"><h3>Organisational Structure</h3><table><tr><th>Structure</th><th>Cost/Year</th></tr><tr><td>Functional</td><td><span class="tag green">£0</span></td></tr><tr><td>Geographic</td><td><span class="tag amber">£1,000,000</span></td></tr><tr><td>International Division</td><td><span class="tag red">£5,000,000</span></td></tr></table></div>
+    <div class="full-card"><h3>Management Focus (max 3)</h3><ul><li><strong>Market Analysis</strong> — see competitors</li><li><strong>Large Clients</strong> — loyalty & sales boost</li><li><strong>Intercultural Coaching</strong> — productivity</li><li><strong>Risk Management</strong> — lower interest rates</li><li><strong>Networking</strong> — unlock manager hires</li><li><strong>Intercontinental Expansion</strong> — smoother market entry</li><li><strong>Local Partner Search</strong> — 2-yr country boost</li><li><strong>Sustainability</strong> — SDG score improvement</li></ul></div>
+  </div>
+  <div class="section-title">👥 HR</div>
+  <div class="decision-grid">
+    <div class="dec-card"><h3>Workforce</h3><ul><li>Currently 6 FTEs at HQ</li><li>Add max 25 employees/year</li><li>Freelancers: £85,000/yr if overloaded</li><li>HCM System: £15k setup + £15k/yr</li></ul></div>
+    <div class="dec-card"><h3>Rewards</h3><ul><li>Base salary: £35,000/yr at HQ</li><li>Profit sharing %, Bonuses %</li><li>Remuneration increase %</li></ul></div>
+    <div class="dec-card"><h3>Education</h3><ul><li>Training budget/employee</li><li>High Potential Program (£10k, min 3 yrs)</li><li>Coaching & Mentors (+5% workload)</li></ul></div>
+    <div class="dec-card"><h3>Mandatory Courses</h3><ul><li>Compliance: £500/person</li><li>Social Media: £750/person</li><li>Privacy & Data: £850/person</li><li>Sustainability: £450/person</li></ul></div>
+  </div>
+  <div class="section-title">📱 Product & R&D</div>
+  <div class="two-col">
+    <div class="full-card"><h3>Production</h3><ul><li>Base cost: <strong>£225/unit</strong></li><li>Quality levels (stars) — top 2 need R&D first</li><li>Sustainable manufacturing: <strong>+15% cost</strong></li></ul></div>
+    <div class="full-card"><h3>R&D</h3><ul><li>Hire researchers (start at 0)</li><li>R&D budget % (keep ≥90% for full effect)</li><li>Research Machine: <strong>£12.5m</strong> → +50% R&D</li></ul></div>
+  </div>
+  <div class="section-title">📣 Marketing</div>
+  <div class="three-col">
+    <div class="dec-card"><h3>Global Campaign</h3><ul><li>£1m+: Football shirt sponsor</li><li>£2.5m+: World Cup / global TV</li><li>Central budget = up to 4× local effectiveness</li></ul></div>
+    <div class="dec-card"><h3>SEO & Search Ads</h3><ul><li>SEO: None / Basic £10k / Extended £25k</li><li>Search: price-per-click (max 20k clicks/yr)</li><li>Highest bidder wins most traffic</li></ul></div>
+    <div class="dec-card"><h3>Social & Business Networks</h3><ul><li>Social: monthly budget (youth/bargain)</li><li>Business network: monthly (professionals)</li><li>Highest budget = most visibility</li></ul></div>
+  </div>
+</div>
+
+<div id="panel-lsp" class="panel">
+  <div class="section-title">🚢 Logistics Service Providers</div>
+  <div class="full-card">
+    <div class="table-wrap">
+      <table>
+        <tr><th>LSP</th><th>Cost/Unit</th><th>Delivery</th><th>Bonus</th><th>Bonus At</th><th>Sustainability</th></tr>
+        <tr><td><strong>IDC (Amsterdam)</strong></td><td>£32.50</td><td><span class="tag green">Direct</span></td><td>10%</td><td>£10m</td><td><span class="tag red">Very Large CO₂</span></td></tr>
+        <tr><td><strong>SBP Transport</strong></td><td>£29.00</td><td><span class="tag green">1 week</span></td><td>6%</td><td>£17.5m</td><td><span class="tag red">Relatively Large</span></td></tr>
+        <tr><td><strong>Express Service Transport</strong></td><td>£24.50</td><td><span class="tag amber">2 weeks</span></td><td>15%</td><td>£25m</td><td><span class="tag red">Large CO₂</span></td></tr>
+        <tr><td><strong>International Trade Co.</strong></td><td>£20.00</td><td><span class="tag amber">3 weeks</span></td><td>2%</td><td>£11m</td><td><span class="tag green">Small CO₂</span></td></tr>
+        <tr><td><strong>Worldwide Shipping Ltd.</strong></td><td>£35.00</td><td><span class="tag red">4 weeks</span></td><td>0%</td><td>—</td><td><span class="tag green">Small CO₂</span></td></tr>
+        <tr><td><strong>SpeedNet (Singapore)</strong></td><td style="color:#16a34a;font-weight:700">£10.50</td><td><span class="tag red">6 weeks</span></td><td>5%</td><td>£15m</td><td><span class="tag green">Carbon Neutral</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="highlight"><strong>Early Game:</strong> Use IDC or SBP for fast delivery while building inventory stock.</div>
+    <div class="highlight"><strong>Cost Leadership:</strong> Switch to SpeedNet (£10.50/unit) once you have 6+ weeks of buffer stock.</div>
+  </div>
+  <div class="two-col" style="margin-top:10px">
+    <div class="success"><strong>Sustainability:</strong> SpeedNet (carbon neutral) or International Trade Co. for green SDG alignment.</div>
+    <div class="danger"><strong>Watch out:</strong> Long delivery + low buffer = stock-outs = lost sales + hurt targets.</div>
+  </div>
+</div>
+
+<div id="panel-markets" class="panel">
+  <div class="section-title">🌍 Active Markets</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Metric</th><th>🇳🇱 Netherlands</th><th>🇧🇪 Belgium</th><th>🇬🇧 United Kingdom</th></tr>
+      <tr><td>Annual Office Cost</td><td>£7,500,000</td><td>£7,500,000+</td><td>£7,500,000+</td></tr>
+      <tr><td>Local Competition</td><td>Barely</td><td>TBC</td><td>TBC</td></tr>
+      <tr><td>Sustainability Score</td><td>81.56 / 100</td><td>TBC</td><td>TBC</td></tr>
+      <tr><td>Corruption Index</td><td>82.00 / 100</td><td>TBC</td><td>TBC</td></tr>
+      <tr><td>Extra HQ Workload</td><td>+2 FTE</td><td>TBC</td><td>TBC</td></tr>
+      <tr><td>Base Local Staff</td><td>5 people</td><td>TBC</td><td>TBC</td></tr>
+      <tr><td>Productivity/FTE</td><td>1,500 phones</td><td>TBC</td><td>TBC</td></tr>
+      <tr><td>Local Salary</td><td>£50,670/FTE</td><td>TBC</td><td>TBC</td></tr>
+    </table>
+  </div>
+  <div class="section-title">📐 Netherlands Hofstede Dimensions</div>
+  <div class="full-card">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center">
+      <div><div class="tag">Power Distance</div><p style="font-size:12px;margin-top:6px;font-weight:600">Small</p></div>
+      <div><div class="tag purple">Masculinity</div><p style="font-size:12px;margin-top:6px;font-weight:600">→ Feminine</p></div>
+      <div><div class="tag green">Individualism</div><p style="font-size:12px;margin-top:6px;font-weight:600">→ Individual</p></div>
+      <div><div class="tag amber">Uncertainty Avoidance</div><p style="font-size:12px;margin-top:6px;font-weight:600">Neutral</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="panel-targets" class="panel">
+  <div class="section-title">🎯 Target Selection Guide</div>
+  <div class="highlight">Choose 5 targets. Designate 1 as KPI (5× points). Must achieve exactly — missing by even 1 = 0 points.</div>
+  <div class="target-cats" style="margin-top:14px">
+    <div class="tcat active" onclick="switchCat('financial',this)">💰 Financial</div>
+    <div class="tcat" onclick="switchCat('customer',this)">👥 Customer</div>
+    <div class="tcat" onclick="switchCat('internal',this)">⚙️ Internal</div>
+    <div class="tcat" onclick="switchCat('growth',this)">📈 Learn & Growth</div>
+  </div>
+  <div id="cat-financial" class="targets-list active">
+    <div class="target-item"><h4>💹 Retained Profit as % of Net Turnover</h4><p>Formula: Retained Profit ÷ Net Turnover × 100</p></div>
+    <div class="target-item"><h4>📈 Achieved Net Profit (£)</h4><p>Profit after interest and taxes. Great KPI for growth-stage companies.</p></div>
+    <div class="target-item"><h4>🏦 Return on Total Assets (ROTA)</h4><p>Formula: (Profit + Interest) ÷ Average Total Assets</p></div>
+    <div class="target-item"><h4>💰 Return on Equity (ROE)</h4><p>Profit ÷ Average Owner's Equity. Signals capital efficiency.</p></div>
+    <div class="target-item"><h4>🛡 Solvency</h4><p>Owner's Equity ÷ Total Assets. Aim above 30% at all times.</p></div>
+  </div>
+  <div id="cat-customer" class="targets-list">
+    <div class="target-item"><h4>💲 Lowest Price</h4><p>Rank vs. all competitors. #1 = cheapest in market.</p></div>
+    <div class="target-item"><h4>🥇 Global Market Leader — Price Segment</h4><p>Highest turnover in price-focused segments worldwide.</p></div>
+    <div class="target-item"><h4>⭐ Highest Quality</h4><p>Post-purchase survey score. #1 = best quality perception worldwide. Needs strong R&D.</p></div>
+    <div class="target-item"><h4>🏆 Global Market Leader — Quality Segment</h4><p>Highest turnover in quality segments worldwide.</p></div>
+    <div class="target-item"><h4>📉 % of Declined Sales</h4><p>When demand exceeds inventory. Low % = good supply management.</p></div>
+    <div class="target-item"><h4>🌐 Global Market Leader (Overall)</h4><p>Average market share position across all active markets.</p></div>
+  </div>
+  <div id="cat-internal" class="targets-list">
+    <div class="target-item"><h4>📦 Average Age of Inventory (Days)</h4><p>Avg Cost of Inventory ÷ COGS × 365. Lower = leaner. Align with LSP delivery time.</p></div>
+    <div class="target-item"><h4>🌱 Sustainability Score</h4><p>Driven by SDGs, sustainable manufacturing, training, management focus. Max 100.</p></div>
+  </div>
+  <div id="cat-growth" class="targets-list">
+    <div class="target-item"><h4>🎓 Education Level of Staff (%)</h4><p>Max 100%. Driven by training budget, time, High Potential Program, Coaching.</p></div>
+    <div class="target-item"><h4>😊 Employee Motivation</h4><p>Driven by salary, bonuses, HCM system, onboarding, personal attention focus.</p></div>
+  </div>
+</div>
+
+<div id="panel-tips" class="panel">
+  <div class="section-title">💡 Strategic Recommendations</div>
+  <div class="two-col">
+    <div class="full-card" style="border-top:4px solid #1565c0"><h3>🚀 Round 1 Checklist</h3>
+      <ol style="font-size:12px;padding-left:16px;line-height:2;color:#334155">
+        <li>Set <strong>Competitive Strategy</strong></li>
+        <li>Select <strong>5 Targets + KPI</strong> (conservative Round 1)</li>
+        <li>Choose <strong>3 SDGs</strong></li>
+        <li>Org Structure: <strong>Functional (£0)</strong></li>
+        <li>Management Focus: <strong>Market Analysis</strong> (see competitors)</li>
+        <li>Choose fast LSP: <strong>IDC or SBP</strong></li>
+        <li>Set quality level and basic marketing</li>
+        <li>Enter at least UK market</li>
+        <li>Save all decisions before deadline!</li>
+      </ol>
+    </div>
+    <div class="full-card" style="border-top:4px solid #16a34a"><h3>📐 Strategy Alignment</h3>
+      <div class="highlight"><strong>Cost Leadership:</strong> SpeedNet LSP, minimal R&D, high volume, social media ads, low price targets</div>
+      <div class="highlight" style="background:#f3e8ff;border-color:#7c3aed"><strong>Product Leadership:</strong> Heavy R&D, Research Machine, premium quality stars, business network ads</div>
+      <div class="success"><strong>Customer Intimacy:</strong> Strong HR, big campaign budget, SDG alignment, brand marketing</div>
+    </div>
+  </div>
+  <div class="section-title">⚠️ Critical Watchouts</div>
+  <div class="three-col">
+    <div class="danger"><strong>🚨 Negative Equity = −90%</strong><br>Monitor solvency every round.</div>
+    <div class="danger"><strong>📦 Stock-outs Kill Sales</strong><br>Match LSP delivery to warehouse buffer.</div>
+    <div class="danger"><strong>🎯 Target Miss = Zero</strong><br>Be conservative Round 1.</div>
+    <div class="highlight"><strong>🔍 Market Analysis</strong><br>Choose this focus to see competitor names.</div>
+    <div class="highlight"><strong>📰 Read News Every Round</strong><br>Events affect country strategies.</div>
+    <div class="highlight"><strong>💼 Hire Managers Early</strong><br>"Networking" unlocks more candidates.</div>
+  </div>
+  <div class="section-title">📅 Decision Flow Each Round</div>
+  <div class="full-card">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px">
+      <div style="background:#1565c0;color:white;border-radius:8px;padding:8px 12px;font-weight:600">1. Read News & Results</div>
+      <div style="color:#94a3b8">→</div>
+      <div style="background:#0891b2;color:white;border-radius:8px;padding:8px 12px;font-weight:600">2. Review Analysis</div>
+      <div style="color:#94a3b8">→</div>
+      <div style="background:#7c3aed;color:white;border-radius:8px;padding:8px 12px;font-weight:600">3. Update Strategy</div>
+      <div style="color:#94a3b8">→</div>
+      <div style="background:#16a34a;color:white;border-radius:8px;padding:8px 12px;font-weight:600">4. Set Targets</div>
+      <div style="color:#94a3b8">→</div>
+      <div style="background:#f59e0b;color:white;border-radius:8px;padding:8px 12px;font-weight:600">5. Make Decisions</div>
+      <div style="color:#94a3b8">→</div>
+      <div style="background:#ef4444;color:white;border-radius:8px;padding:8px 12px;font-weight:600">6. Save & Submit</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if(el) el.classList.add('active');
+  else { document.querySelectorAll('.tab').forEach(t => { if(t.getAttribute('onclick') && t.getAttribute('onclick').includes("'"+id+"'")) t.classList.add('active'); }); }
+}
+function switchCat(cat, el) {
+  document.querySelectorAll('.tcat').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.targets-list').forEach(t => t.classList.remove('active'));
+  document.getElementById('cat-' + cat).classList.add('active');
+  if(el) el.classList.add('active');
+}
+</script>
+</body>
+</html>
